@@ -130,7 +130,7 @@ img{max-width:100%;height:auto}
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
-<header><h1 id="shopTitle">जिशन ट्रेडर्स</h1><div style="font-size:12px;opacity:.85">Accounting V1.41 • Auto Sync</div><div id="shopInfoHeader">उर्लाबारी–७, बरगाछी, मोरङ | फोन: ९८४२०७५८३८ | PAN: ६१२९९३७३०</div></header>
+<header><h1 id="shopTitle">जिशन ट्रेडर्स</h1><div style="font-size:12px;opacity:.85">Accounting V1.41 • Auto Sync</div><div>उर्लाबारी–७, बरगाछी, मोरङ | फोन: ९८४२०७५८३८ | PAN: ६१२९९३७३०</div></header>
 <nav class="sidebar-nav">
 <button class="main-nav" onclick="page(&#39;home&#39;)"><span class="nav-icon">🏠</span> मुख्य पृष्ठ</button>
 <button class="main-nav" onclick="page(&#39;items&#39;)"><span class="nav-icon">📦</span> सामान / Stock</button>
@@ -586,12 +586,9 @@ const SHOP_KEY = "JISHAN_SHOP_NAME_V1";
 function shopName(){ if (db && db.shopName) return db.shopName; return localStorage.getItem(SHOP_KEY) || "जिशन ट्रेडर्स"; }
 function shopInfoLine(){
   const parts = [];
-  const addr = db && db.shopAddr !== undefined ? db.shopAddr : "उर्लाबारी–७, बरगाछी, मोरङ";
-  const contact = db && db.shopContact !== undefined ? db.shopContact : "९८४२०७५८३८";
-  const pan = db && db.shopPan !== undefined ? db.shopPan : "६१२९९३७३०";
-  if (addr) parts.push("ठेगाना: " + addr);
-  if (contact) parts.push("फोन: " + contact);
-  if (pan) parts.push("PAN: " + pan);
+  if (db && db.shopAddr) parts.push("ठेगाना: " + db.shopAddr);
+  if (db && db.shopContact) parts.push("फोन: " + db.shopContact);
+  if (db && db.shopPan) parts.push("PAN: " + db.shopPan);
   return parts.length ? '<div style="font-size:12px;margin-top:2px">' + parts.join(" · ") + '</div>' : "";
 }
 function applyShopName(){
@@ -599,11 +596,10 @@ function applyShopName(){
   document.documentElement.style.setProperty("--shop", JSON.stringify(n));
   const t = document.getElementById("shopTitle"); if (t) t.textContent = n;
   document.title = n + " - Accounting";
-  const inp = document.getElementById("shopNameIn"); if (inp) inp.value = n;
-  const a = document.getElementById("shopAddrIn"); if (a) a.value = db && db.shopAddr !== undefined ? db.shopAddr : "उर्लाबारी–७, बरगाछी, मोरङ";
-  const c = document.getElementById("shopContactIn"); if (c) c.value = db && db.shopContact !== undefined ? db.shopContact : "९८४२०७५८३८";
-  const pn = document.getElementById("shopPanIn"); if (pn) pn.value = db && db.shopPan !== undefined ? db.shopPan : "६१२९९३७३०";
-  const info = document.getElementById("shopInfoHeader"); if (info) info.innerHTML = shopInfoLine();
+  const inp = document.getElementById("shopNameIn"); if (inp && !inp.value) inp.value = n;
+  const a = document.getElementById("shopAddrIn"); if (a && !a.value) a.value = (db && db.shopAddr) || "";
+  const c = document.getElementById("shopContactIn"); if (c && !c.value) c.value = (db && db.shopContact) || "";
+  const pn = document.getElementById("shopPanIn"); if (pn && !pn.value) pn.value = (db && db.shopPan) || "";
 }
 function saveShopName(){
   const v = (document.getElementById("shopNameIn").value || "").trim();
@@ -1202,7 +1198,7 @@ function calcSales(){
   return t;
 }
 function calcSalesPayment(){let total=salesTotals().total;let paid=Math.max(0,+$("sPaid")?.value||0);if($("sFullPaid")&&$("sFullPaid").checked){paid=total;if($("sPaid"))$("sPaid").value=total.toFixed(2);}if(paid>total){paid=total;if($("sPaid"))$("sPaid").value=total.toFixed(2);}let balance=Math.max(0,total-paid);let status=paid>=total&&total>0?"FULL PAID":paid>0?"PARTIAL PAID":"BALANCE";if($("sBalance"))$("sBalance").textContent=balance.toFixed(2);if($("sPayStatus")){let el=$("sPayStatus");el.innerHTML=livePaymentStamp(status);el.className=status==="FULL PAID"?"full-paid":status==="PARTIAL PAID"?"partial-paid":"balance-due";}return{paid,balance,status};}
-function saveSale(){let rows=[...$("sRows").children].map(r=>{const id=+r.querySelector(".si").value,qty=+r.querySelector(".sq").value||0,rate=+r.querySelector(".sr").value||0,it=db.items.find(x=>x.id===id),unitType=r.querySelector(".sunit")?.value||"primary";return{id,qty,rate,unitType,baseQty:qty*rowUnitFactor(it,unitType)}}).filter(x=>x.id&&x.qty>0);if(!rows.length){alert("कम्तीमा एउटा सामान छान्नुहोस्।");return}let t=salesTotals(),pay=calcSalesPayment();var _oldS=__edit.S?__edit.S.uid:null;var _sUid=_takeUid('S',$("sNo").value);if(_oldS)db.sales=db.sales.filter(function(b){return billUid(b)!==_oldS;});db.sales.push({uid:_sUid,ts:Date.now(),no:$("sNo").value,date:$("sDate").value,customerId:+$("sCustomer").value||0,customer:contactName($("sCustomer").value),vatRate:+$("sVat").value||0,subtotal:t.sub,discount:t.d,vat:t.v,total:t.total,paidAmount:pay.paid,paymentStatus:pay.status,balance:pay.balance,terms:$("sTerms").value,rows});db.nextS++;saveDB();renderSalesHistory();alert("Sales Bill Save भयो। Paid/Partial/Balance बिलमै राखियो। Stock Primary Unit बाट घटाइयो।");$("sNo").value="INV-"+String(Number(db.nextS)||1);$("sDate").value=bs2083Today();$("sPaid").value="0";if($("sFullPaid"))$("sFullPaid").checked=false;__cashAuto=false;if($("sTerms"))$("sTerms").value=DEFAULT_BILL_TERMS;calcSales();if(typeof sCustomerChanged==="function")sCustomerChanged();}
+function saveSale(){let rows=[...$("sRows").children].map(r=>{const id=+r.querySelector(".si").value,qty=+r.querySelector(".sq").value||0,rate=+r.querySelector(".sr").value||0,it=db.items.find(x=>x.id===id),unitType=r.querySelector(".sunit")?.value||"primary";return{id,qty,rate,unitType,baseQty:qty*rowUnitFactor(it,unitType)}}).filter(x=>x.id&&x.qty>0);if(!rows.length){alert("कम्तीमा एउटा सामान छान्नुहोस्।");return}let t=salesTotals(),pay=calcSalesPayment();var _oldS=__edit.S?__edit.S.uid:null;var _sUid=_takeUid('S',$("sNo").value);if(_oldS)db.sales=db.sales.filter(function(b){return billUid(b)!==_oldS;});db.sales.push({uid:_sUid,ts:Date.now(),no:$("sNo").value,date:$("sDate").value,customerId:+$("sCustomer").value||0,customer:contactName($("sCustomer").value),vatRate:+$("sVat").value||0,subtotal:t.sub,discount:t.d,vat:t.v,total:t.total,paidAmount:pay.paid,paymentStatus:pay.status,balance:pay.balance,terms:$("sTerms").value,rows});db.nextS++;saveDB();renderSalesHistory();alert("Sales Bill Save भयो। Paid/Partial/Balance बिलमै राखियो। Stock Primary Unit बाट घटाइयो।");$("sNo").value="INV-"+String(Number(db.nextS)||1);$("sDate").value=bs2083Today();$("sPaid").value="0";if($("sFullPaid"))$("sFullPaid").checked=false;__cashAuto=false;if($("sTerms"))$("sTerms").value=DEFAULT_BILL_TERMS;$("sRows").innerHTML="";addSalesRow();calcSales();if(typeof sCustomerChanged==="function")sCustomerChanged();}
 var PRINT_FMT=(function(){try{return localStorage.getItem("JISHAN_PRINT_FMT")||"a4";}catch(e){return "a4";}})();
 function isBillHTML(c){c=String(c||"");return c.indexOf("Invoice No.")>=0||c.indexOf("Purchase No.")>=0;}
 function applyPrintFormat(){
@@ -1280,7 +1276,7 @@ function previewBillLogoUpload(file){
 function saveBillLogo(){const status=document.getElementById("billLogoStatus");if(!pendingBillLogo){if(status)status.textContent="पहिले लोगोको फोटो छान्नुहोस्।";return;}try{localStorage.setItem(BILL_LOGO_KEY,pendingBillLogo);pendingBillLogo="";if(status)status.textContent="लोगो सुरक्षित भयो। अब बिक्री/खरिद बिलको Preview र Print मा देखिन्छ।";initBillLogoSettings();}catch(e){if(status)status.textContent="लोगो सुरक्षित भएन। सानो फोटो छानेर फेरि प्रयास गर्नुहोस्।";}}
 function clearBillLogo(){if(!confirm("बिलको लोगो हटाउने हो?"))return;try{localStorage.removeItem(BILL_LOGO_KEY);}catch(e){}pendingBillLogo="";const f=document.getElementById("billLogoFile");if(f)f.value="";const status=document.getElementById("billLogoStatus");if(status)status.textContent="लोगो हटाइयो।";initBillLogoSettings();}
 function initBillLogoSettings(){const photo=getBillLogo(),preview=document.getElementById("billLogoPreview"),wrap=document.getElementById("billLogoPreviewWrap");if(preview&&photo)preview.src=photo;if(wrap)wrap.style.display=photo?"block":"none";if(photo){const st=document.getElementById("billLogoStatus");if(st&&!st.textContent)st.textContent="हालको लोगो सुरक्षित छ।";}}
-function billHeaderHTML(title){const logo=getBillLogo();return `<div style="position:relative;text-align:center;min-height:104px;padding:0 0 4px 0;break-inside:avoid"><div style="position:absolute;left:0;top:0;width:100px;height:82px;display:flex;align-items:flex-start;justify-content:flex-start">${logo?`<img src="${logo}" alt="Jishan Traders Logo" style="max-width:96px;max-height:78px;object-fit:contain;display:block">`:""}</div><h1 style="margin:0">${shopName()}</h1>${shopInfoLine()}<h2 style="margin:8px 0 0">${title}</h2></div>`;}
+function billHeaderHTML(title){const logo=getBillLogo();return `<div style="position:relative;text-align:center;min-height:104px;padding:0 0 4px 0;break-inside:avoid"><div style="position:absolute;left:0;top:0;width:100px;height:82px;display:flex;align-items:flex-start;justify-content:flex-start">${logo?`<img src="${logo}" alt="Jishan Traders Logo" style="max-width:96px;max-height:78px;object-fit:contain;display:block">`:""}</div><h1 style="margin:0">${shopName()}</h1>${shopInfoLine()}<div>उर्लाबारी–७, बरगाछी, मोरङ</div><div>फोन: ९८४२०७५८३८ | PAN: ६१२९९३७३०</div><h2 style="margin:8px 0 0">${title}</h2></div>`;}
 const SIGNATURE_PHOTO_KEY = "JISHAN_TRADERS_BILL_MAKER_SIGNATURE_V1";
 let pendingSignaturePhoto = "";
 function getSignaturePhoto(){try{const v=localStorage.getItem(SIGNATURE_PHOTO_KEY)||"";return /^data:image\/(png|jpeg|webp);base64,/i.test(v)?v:"";}catch(e){return "";}}
@@ -1477,7 +1473,7 @@ function renderReports(){
 function previewReport(){
  renderReports();
  let content=$("reportCards").outerHTML+$("reportTable").outerHTML;
- showPreview(`<div style="text-align:center"><h1>${shopName()}</h1>${shopInfoLine()}<h2>रिपोर्ट / REPORT</h2></div>`+content);
+ showPreview(`<div style="text-align:center"><h1>${shopName()}</h1>${shopInfoLine()}<div>उर्लाबारी–७, बरगाछी, मोरङ | PAN: ६१२९९३७३०</div><h2>रिपोर्ट / REPORT</h2></div>`+content);
 }
 
 function addContact(){
@@ -1642,7 +1638,7 @@ function previewContactBills(id){
  if(!bills.length){showPreview(`<div style="text-align:center"><h1>${shopName()}</h1>${shopInfoLine()}<h2>${c.type==="customer"?"Customer":"Supplier"} Bill Preview</h2><p><b>${esc(c.name)}</b></p><p>यस Customer/Supplier को कुनै Bill भेटिएन।</p></div>`);return;}
  let title=c.type==="customer"?"Customer Bill Preview":"Supplier Bill Preview";
  let body=bills.map(x=>`<div style="page-break-after:always">${c.type==="customer"?salesHTML(x):purchaseHTML(x)}</div>`).join("");
- showPreview(`<div style="text-align:center"><h1>${shopName()}</h1>${shopInfoLine()}<h2>${title}</h2><div><b>${esc(c.name)}</b></div></div>`+body);
+ showPreview(`<div style="text-align:center"><h1>${shopName()}</h1>${shopInfoLine()}<div>उर्लाबारी–७, बरगाछी, मोरङ | PAN: ६१२९९३७३०</div><h2>${title}</h2><div><b>${esc(c.name)}</b></div></div>`+body);
 }
 
 function clearContactSearch(){
