@@ -3031,9 +3031,9 @@ function showProfitReport(){
       <label>बाट (BS मिति): <input id="prFrom" placeholder="जस्तै: 2083-01-01" style="width:130px"></label>
       <label>सम्म: <input id="prTo" placeholder="जस्तै: 2083-12-30" style="width:130px"></label>
       <button id="prBtn" style="padding:6px 10px">लागू गर्नुहोस्</button>
+      <button onclick="document.getElementById('profRep').remove()" style="padding:6px 10px">बन्द गर्नुहोस्</button>
     </div>
     <div id="prBody"></div>
-    <button onclick="document.getElementById('profRep').remove()" style="margin-top:10px;padding:8px 14px">बन्द गर्नुहोस्</button>
   </div>`;
   wrap.addEventListener("click", e => { if (e.target === wrap) wrap.remove(); });
   document.body.appendChild(wrap);
