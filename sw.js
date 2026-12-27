@@ -1,4 +1,4 @@
-const V = 'jishan-20261205123036';
+const V = 'jishan-20261227102042';
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(V).then(function(c){
     return c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png']);
