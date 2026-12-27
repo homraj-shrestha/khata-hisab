@@ -1,7 +1,7 @@
 {
   "name": "जिशन ट्रेडर्स",
   "short_name": "जिशन",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
