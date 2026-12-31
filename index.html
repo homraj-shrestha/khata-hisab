@@ -142,6 +142,8 @@ img{max-width:100%;height:auto}
 
 <main>
 <section id="home" class="page active">
+<div class="card" style="padding:10px"><button onclick="showStaff()" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#7c3aed;color:#fff">👥 स्टाफ र सेलरी (व्यवसाय खर्चमा घट्छ)</button></div>
+<div class="card" style="padding:10px"><button onclick="showMethodReport()" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#0f766e;color:#fff">💳 भुक्तानी माध्यम अनुसार रकम (नगद/QR/Wallet/Bank)</button></div>
 <div class="card" style="padding:10px"><button onclick="showProfitReport()" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#1e3a8a;color:#fff">📊 नाफा/घाटा र बिक्री रिपोर्ट (बढीबाट घटी)</button></div>
 <div class="card"><h2>मुख्य पृष्ठ</h2><div class="grid">
 <div><b>सामान</b><div id="nItems">19</div></div><div><b>Stock Qty</b><div id="nQty">19</div></div>
@@ -290,7 +292,7 @@ img{max-width:100%;height:auto}
     <div><label>मिति (वि.सं.)</label><input id="eDate" placeholder="२०८३-०४-३०"></div>
     <div><label>खर्चको शीर्षक</label><input id="eTitle" placeholder="उदाहरण: यातायात खर्च"></div>
     <div><label>खर्चको प्रकार</label>
-      <select id="eCategory">
+      <select id="eCategory" onchange="expCatChanged()">
         <option value="सामान्य खर्च">सामान्य खर्च</option>
         <option value="यातायात">यातायात</option>
         <option value="भाडा">भाडा</option>
@@ -299,6 +301,11 @@ img{max-width:100%;height:auto}
         <option value="मर्मत">मर्मत</option>
         <option value="तलब / ज्याला">तलब / ज्याला</option>
         <option value="चिया / खाना">चिया / खाना</option>
+        <option value="सरसफाई">सरसफाई</option>
+        <option value="स्टेसनरी / छपाइ">स्टेसनरी / छपाइ</option>
+        <option value="बैंक शुल्क">बैंक शुल्क</option>
+        <option value="कर / शुल्क / नविकरण">कर / शुल्क / नविकरण</option>
+        <option value="बिमा">बिमा</option>
         <option value="अन्य">अन्य</option>
       </select>
     </div>
@@ -311,6 +318,7 @@ img{max-width:100%;height:auto}
         <option value="Bank">Bank</option>
         <option value="Other">Other</option>
       </select>
+      <div><label>खर्चको प्रकार</label><select id="eKind"><option value="personal">👤 व्यक्तिगत (आम्दानीबाट घट्दैन)</option><option value="business">🏪 व्यवसाय (आम्दानीबाट घट्छ)</option></select></div>
     </div>
     <div style="grid-column:span 2"><label>विवरण / Remarks</label><input id="eNote" placeholder="खर्च सम्बन्धी थप विवरण"></div>
     <div style="display:flex;align-items:end;gap:4px"><button id="expenseSaveBtn" onclick="saveExpense()">💾 खर्च Save</button><button type="button" class="gray" onclick="clearExpenseForm()">Clear</button></div>
@@ -345,7 +353,8 @@ img{max-width:100%;height:auto}
 <option value="receive">Receive (ग्राहकबाट लिनु)</option>
 <option value="payment">Payment (Supplier लाई तिर्नु)</option>
 </select></div>
-<div><label>Customer / Supplier</label><div style="display:flex;gap:4px"><select id="payContact" style="flex:1"><option value="">-- छान्नुहोस् --</option><option value="1787214544649">बुनु भाँडा पसल</option><option value="1787214665088">अम्बिका भाँडा पसल</option><option value="1787214692928">काफ्ले भाँडा पसल</option><option value="1787214723696">खुश्मा भाँडा पसल</option><option value="1787214769159">पन्चकन्या हार्डवेयर</option><option value="1787214859774">एम . बि . भाँडा पसल</option><option value="1787216851758">गुरुङ्ग फर्निशिङ्ग</option><option value="1787217331530">एनिश भाँडा पसल</option><option value="1787250508440">पाण्डे भाँडा पसल</option><option value="1787250614903">कन्काई ट्रेडर्स</option><option value="1787284760514">अनिल श्रेष्ठ</option><option value="1787315643746">नैना मधु</option><option value="1787325811649">पौडेल भाँँडा पसल</option><option value="1787396977969.7273">माया देवि श्रेष्ठ</option><option value="1787402995144">समिक्षा भाँडा पसल</option><option value="1787403150864">पुष्पान्जली भाँडा पसल</option><option value="1787494917040.9873">ओझा भाँडा पस</option><option value="1787214320051">सन्तोश किराना पसल</option><option value="1787495801505.7444">कमला कटुवाल</option><option value="1788105652254">चन्द्र स्टोर्स</option></select><button type="button" onclick="openContactSearch(&#39;payment&#39;)" title="Customer/Supplier खोज्नुहोस्">🔍 Customer/Supplier Search</button></div></div>
+<div><label>भुक्तानी/प्राप्ति माध्यम</label><select id="payMethod"><option value="Cash">💵 नगद (Cash)</option><option value="QR">📱 QR</option><option value="Wallet">👛 Wallet (eSewa/Khalti)</option><option value="Bank">🏦 Bank / Transfer</option><option value="Other">अन्य</option></select></div>
+    <div><label>Customer / Supplier</label><div style="display:flex;gap:4px"><select id="payContact" style="flex:1"><option value="">-- छान्नुहोस् --</option><option value="1787214544649">बुनु भाँडा पसल</option><option value="1787214665088">अम्बिका भाँडा पसल</option><option value="1787214692928">काफ्ले भाँडा पसल</option><option value="1787214723696">खुश्मा भाँडा पसल</option><option value="1787214769159">पन्चकन्या हार्डवेयर</option><option value="1787214859774">एम . बि . भाँडा पसल</option><option value="1787216851758">गुरुङ्ग फर्निशिङ्ग</option><option value="1787217331530">एनिश भाँडा पसल</option><option value="1787250508440">पाण्डे भाँडा पसल</option><option value="1787250614903">कन्काई ट्रेडर्स</option><option value="1787284760514">अनिल श्रेष्ठ</option><option value="1787315643746">नैना मधु</option><option value="1787325811649">पौडेल भाँँडा पसल</option><option value="1787396977969.7273">माया देवि श्रेष्ठ</option><option value="1787402995144">समिक्षा भाँडा पसल</option><option value="1787403150864">पुष्पान्जली भाँडा पसल</option><option value="1787494917040.9873">ओझा भाँडा पस</option><option value="1787214320051">सन्तोश किराना पसल</option><option value="1787495801505.7444">कमला कटुवाल</option><option value="1788105652254">चन्द्र स्टोर्स</option></select><button type="button" onclick="openContactSearch(&#39;payment&#39;)" title="Customer/Supplier खोज्नुहोस्">🔍 Customer/Supplier Search</button></div></div>
 <div><label>मिति (वि.सं.)</label><input id="payDate" placeholder="२०८३-०४-३०"></div>
 <div><label>Amount</label><input id="payAmount" type="number" min="0" step="0.01" oninput="paymentBalanceHint()"></div>
 </div>
@@ -669,7 +678,7 @@ const EMPTY_DB={"items":[],"purchases":[],"sales":[],"contacts":[],"payments":[]
 const EMBEDDED_SAFE_DB={"items":[{"id":1787213035438,"name":"प्लास्टिक जार ५० केजी","unit":"पिस","buy":330,"sell":400,"qty":3,"photo":""},{"id":1787213343171,"name":"प्लास्टिक जार ४० केजी","unit":"पिस","buy":230,"sell":280,"qty":10,"photo":""},{"id":1787213392986,"name":"प्लास्टिक जार २५ केजी","unit":"पिस","buy":150,"sell":185,"qty":8,"photo":""},{"id":1787213436058,"name":"प्लास्टिक जार १५ केजी","unit":"पिस","buy":115,"sell":140,"qty":0,"photo":""},{"id":1787213518753,"name":"८ नम्बर गमला","unit":"पिस","buy":32,"sell":42,"qty":0},{"id":1787213604865,"name":"ढाकी गमला ५ केजी","unit":"पिस","buy":65,"sell":80,"qty":0,"photo":""},{"id":1787213676216,"name":"डब्बा ५ केजी","unit":"पिस","buy":70,"sell":80,"qty":0,"photo":""},{"id":1787213720288,"name":"ड्रमको बिर्को","unit":"पिस","buy":20,"sell":35,"qty":-7,"photo":""},{"id":1787396257687,"name":"ग्यालेन ३५ लिटर","unit":"पिस","buy":500,"sell":700,"qty":0},{"id":1787396368358,"name":"ग्यालेन २० लिटर","unit":"दर्जन","buy":1800,"sell":2400,"qty":0},{"id":1787396435373,"name":"ग्यालेन १० लिटर","unit":"दर्जन","buy":950,"sell":1200,"qty":0},{"id":1787396474173,"name":"ग्यालेन ५ लिटर","unit":"दर्जन","buy":540,"sell":800,"qty":1},{"id":1787396608556,"name":"घैला आकार गमला सानो","unit":"पिस","buy":45,"sell":60,"qty":0},{"id":1787396669035,"name":"ढाकी गमला १० केजी","unit":"पिस","buy":130,"sell":150,"qty":0},{"id":1787494031719.2048,"name":"प्लास्टिक जार ६० केजी","unit":"पिस","buy":350,"sell":420,"qty":0},{"id":1787551616461.0203,"name":"पिताम्बरी- तामा पितल सफा गर्ने","unit":"पिस","buy":35,"sell":50,"qty":0}],"purchases":[{"no":"PUR-0003","date":"२०८३-०५-०२","supplier":"किसान प्लास्टिक उधोग","vatRate":0,"discount":0,"subtotal":38190,"vat":0,"total":38190,"rows":[{"id":1787213035438,"qty":18,"rate":330},{"id":1787213343171,"qty":20,"rate":230},{"id":1787213392986,"qty":59,"rate":150},{"id":1787213436058,"qty":30,"rate":115},{"id":1787213518753,"qty":150,"rate":32},{"id":1787213604865,"qty":50,"rate":65},{"id":1787213676216,"qty":90,"rate":70},{"id":1787213720288,"qty":50,"rate":20}],"supplierId":1787221166724},{"no":"PUR-5","date":"2083-05-07","supplier":"किसान प्लास्टिक उधोग","vatRate":0,"discount":0,"subtotal":28770,"vat":0,"total":28770,"rows":[{"id":1787494031719.2048,"qty":15,"rate":350},{"id":1787213436058,"qty":50,"rate":115},{"id":1787213392986,"qty":58,"rate":150},{"id":1787213343171,"qty":20,"rate":230},{"id":1787396435373,"qty":3,"rate":950},{"id":1787396474173,"qty":3,"rate":540}],"supplierId":1787221166724}],"sales":[{"no":"INV-0002","date":"२०८३-०५-०३","customerId":1787216851758,"customer":"गुरुङ्ग फर्निशिङ्ग","vatRate":0,"subtotal":6520,"discount":0,"vat":0,"total":6520,"rows":[{"id":1787213392986,"qty":10,"rate":185},{"id":1787213676216,"qty":10,"rate":80},{"id":1787213518753,"qty":35,"rate":42},{"id":1787213604865,"qty":30,"rate":80}]},{"no":"INV-0003","date":"२०८३-०५-०३","customerId":1787217331530,"customer":"एनिश भाँडा पसल","vatRate":0,"subtotal":5900,"discount":0,"vat":0,"total":5900,"rows":[{"id":1787213343171,"qty":6,"rate":280},{"id":1787213392986,"qty":12,"rate":185},{"id":1787213676216,"qty":25,"rate":80}]},{"no":"INV-0004","date":"२०८३-०५-०३","customerId":1787214859774,"customer":"एम . बि . भाँडा पसल","vatRate":0,"subtotal":10620,"discount":0,"vat":0,"total":10620,"rows":[{"id":1787213035438,"qty":6,"rate":400},{"id":1787213343171,"qty":6,"rate":280},{"id":1787213392986,"qty":16,"rate":185},{"id":1787213436058,"qty":17,"rate":140},{"id":1787213676216,"qty":15,"rate":80}]},{"no":"INV-0005","date":"२०८३-०५-०३","customerId":1787214665088,"customer":"अम्बिका भाँडा पसल","vatRate":0,"subtotal":875,"discount":0,"vat":0,"total":875,"rows":[{"id":1787213720288,"qty":25,"rate":35}]},{"no":"INV-0006","date":"२०८३-०५-०३","customerId":1787214692928,"customer":"काफ्ले भाँडा पसल","vatRate":0,"subtotal":5185,"discount":0,"vat":0,"total":5185,"rows":[{"id":1787213343171,"qty":6,"rate":280},{"id":1787213392986,"qty":5,"rate":185},{"id":1787213436058,"qty":3,"rate":140},{"id":1787213676216,"qty":7,"rate":80},{"id":1787213035438,"qty":4,"rate":400}]},{"no":"INV-0007","date":"२०८३-०५-०३","customerId":1787214544649,"customer":"बुनु भाँडा पसल","vatRate":0,"subtotal":1910,"discount":0,"vat":0,"total":1910,"rows":[{"id":1787213392986,"qty":6,"rate":185},{"id":1787213436058,"qty":4,"rate":140},{"id":1787213676216,"qty":3,"rate":80}]},{"no":"INV-0012","date":"२०८३-०५-०३","customerId":1787214769159,"customer":"पन्चकन्या हार्डवेयर","vatRate":0,"subtotal":2565,"discount":0,"vat":0,"total":2565,"rows":[{"id":1787213035438,"qty":3,"rate":400},{"id":1787213518753,"qty":30,"rate":42},{"id":1787213720288,"qty":3,"rate":35}]},{"no":"INV-13","date":"2083-05-03","customerId":1787396977969.7273,"customer":"माया देवि श्रेष्ठ","vatRate":0,"subtotal":1760,"discount":0,"vat":0,"total":1760,"rows":[{"id":1787213518753,"qty":55,"rate":32}]},{"no":"INV-0001","date":"२०८३-०५-०३","customerId":1787214320051,"customer":"सन्तोश किराना पसल","vatRate":0,"subtotal":11385,"discount":0,"vat":0,"total":11385,"rows":[{"id":1787213035438,"qty":5,"rate":400},{"id":1787213392986,"qty":10,"rate":185},{"id":1787213436058,"qty":6,"rate":140},{"id":1787213676216,"qty":30,"rate":80},{"id":1787213343171,"qty":2,"rate":280},{"id":1787213720288,"qty":25,"rate":35},{"id":1787213518753,"qty":30,"rate":42},{"id":1787213604865,"qty":20,"rate":80}]},{"no":"INV-16","date":"2083-05-07","customerId":1787402995144,"customer":"समिक्षा भाँडा पसल","vatRate":0,"subtotal":19200,"discount":0,"vat":0,"total":19200,"rows":[{"id":1787494031719.2048,"qty":15,"rate":420},{"id":1787213343171,"qty":10,"rate":275},{"id":1787213392986,"qty":20,"rate":180},{"id":1787213436058,"qty":30,"rate":140},{"id":1787396435373,"qty":1,"rate":1200},{"id":1787396474173,"qty":1,"rate":800},{"id":1787213720288,"qty":10,"rate":35}]},{"no":"INV-17","date":"2083-05-07","customerId":1787403150864,"customer":"पुष्पान्जली भाँडा पसल","vatRate":0,"subtotal":1200,"discount":0,"vat":0,"total":1200,"rows":[{"id":1787396435373,"qty":1,"rate":1200}]},{"no":"INV-18","date":"2083-05-07","customerId":1787494917040.9873,"customer":"ओझा भाँडा पस","vatRate":0,"subtotal":10350,"discount":0,"vat":0,"total":10350,"rows":[{"id":1787213392986,"qty":30,"rate":185},{"id":1787213436058,"qty":20,"rate":140},{"id":1787396435373,"qty":1,"rate":1200},{"id":1787396474173,"qty":1,"rate":800}]}],"contacts":[{"id":1787214320051,"type":"customer","name":"सन्तोश किराना पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"९८१७३८१९९१","pan":"","opening":0},{"id":1787214544649,"type":"customer","name":"बुनु भाँडा पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787214665088,"type":"customer","name":"अम्बिका भाँडा पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787214692928,"type":"customer","name":"काफ्ले भाँडा पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787214723696,"type":"customer","name":"खुश्मा भाँडा पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787214769159,"type":"customer","name":"पन्चकन्या हार्डवेयर","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787214859774,"type":"customer","name":"एम . बि . भाँडा पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"९८४२०३०११२","pan":"","opening":0},{"id":1787216851758,"type":"customer","name":"गुरुङ्ग फर्निशिङ्ग","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"९८०७३७६०३५","pan":"","opening":6095},{"id":1787217331530,"type":"customer","name":"एनिश भाँडा पसल","address":"मधुमल्ला, मोरङ्ग - नेपाल","phone":"९८४२१०००३६","pan":"","opening":2000},{"id":1787221166724,"type":"supplier","name":"किसान प्लास्टिक उधोग","address":"बिराटनगर","phone":"","pan":"३०३३२८३४८","opening":0},{"id":1787250508440,"type":"customer","name":"पाण्डे भाँडा पसल","address":"दुर्गापुरी, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787250614903,"type":"customer","name":"कन्काई ट्रेडर्स","address":"सोमबारे,रतुवामाई , मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787284760514,"type":"customer","name":"अनिल श्रेष्ठ","address":"रतुवामाई -१०, मोरङ्ग , सोमबारे - नेपाल","phone":"","pan":"","opening":0},{"id":1787315643746,"type":"customer","name":"नैना मधु","address":"रतुवामाई, लक्ष्मीचोक, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787325811649,"type":"customer","name":"पौडेल भाँँडा पसल","address":"सोमबारे, मोरङ्ग, रतुवामाई - नेपाल","phone":"","pan":"","opening":0},{"id":1787383427167.4133,"type":"supplier","name":"बिक्रम शाह भाँडा पसल","address":"दमक,सुर्तीलाइन,झापा - नेपाल","phone":"","pan":"","opening":0},{"id":1787383487070.541,"type":"supplier","name":"आरधना स्टोर्स","address":"दमक, झापा","phone":"","pan":"","opening":0},{"id":1787391372954,"type":"supplier","name":"गिता प्लास्टिक","address":"दमक, झापा, पशुहाट","phone":"","pan":"","opening":0},{"id":1787395690059,"type":"supplier","name":"कल्पना श्रेष्ठ","address":"दमक,झापा","phone":"९८४२६३१११६","pan":"","opening":60000},{"id":1787396977969.7273,"type":"customer","name":"माया देवि श्रेष्ठ","address":"उर्लाबारि-७","phone":"९८०४०९५४७५","pan":"३०३७०८६५६","opening":0},{"id":1787402995144,"type":"customer","name":"समिक्षा भाँडा पसल","address":"आम्बाडी -३ नम्बर,मोरङ्ग - नेपाल","phone":"९७०४७९४४३५","pan":"","opening":0},{"id":1787403150864,"type":"customer","name":"पुष्पान्जली भाँडा पसल","address":"आम्बाडी - ३,मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787403258134,"type":"supplier","name":"सन्दिप अग्रवाल - बागमती प्लास्टिक","address":"दमक, झापा - नेपाल","phone":"","pan":"","opening":0},{"id":1787494917040.9873,"type":"customer","name":"ओझा भाँडा पस","address":"डाम्राभिट्ट, मोरङ्ग - नेपाल","phone":"","pan":"","opening":0},{"id":1787495801505.7444,"type":"customer","name":"कमला कटुवाल","address":"उर्लाबारी -७","phone":"","pan":"","opening":250}],"payments":[{"id":1787226733367.7505,"type":"receive","contactId":1787214320051,"contact":"सन्तोश किराना पसल","date":"२०८३-०५-०३","amount":5000,"ref":"","note":""},{"id":1787226782638.4753,"type":"receive","contactId":1787214665088,"contact":"अम्बिका भाँडा पसल","date":"२०८३-०५-०३","amount":875,"ref":"","note":""},{"id":1787226815478.8203,"type":"receive","contactId":1787214692928,"contact":"काफ्ले भाँडा पसल","date":"२०८३-०५-०३","amount":5185,"ref":"","note":""},{"id":1787226846318.3057,"type":"receive","contactId":1787214859774,"contact":"एम . बि . भाँडा पसल","date":"२०८३-०५-०३","amount":10620,"ref":"","note":""},{"id":1787226964957.8433,"type":"receive","contactId":1787216851758,"contact":"गुरुङ्ग फर्निशिङ्ग","date":"२०८३-०५-०३","amount":4000,"ref":"","note":""},{"id":1787228299972.3997,"type":"receive","contactId":1787214544649,"contact":"बुनु भाँडा पसल","date":"२०८३-०५-०३","amount":1910,"ref":"","note":""},{"id":1787229092238.184,"type":"receive","contactId":1787214769159,"contact":"पन्चकन्या हार्डवेयर","date":"२०८३-०५-०३","amount":2565,"ref":"","note":""},{"id":1787494615218.6587,"type":"receive","contactId":1787402995144,"contact":"समिक्षा भाँडा पसल","date":"2083-05-07","amount":18850,"ref":"","note":""},{"id":1787495139566.2815,"type":"receive","contactId":1787396977969.7273,"contact":"माया देवि श्रेष्ठ","date":"2083-05-07","amount":1760,"ref":"","note":""},{"id":1787619731057.9927,"type":"receive","contactId":1787403150864,"contact":"पुष्पान्जली भाँडा पसल","date":"2083-05-08","amount":1200,"ref":"","note":""}],"nextP":6,"nextS":19,"deletedItems":["1787283212223.459","1787383663453.8157","1787385354746.7468"]};
 function normalizeDB(x){
   x=x||{};
-  x.items=Array.isArray(x.items)?x.items:[];
+  x.items=Array.isArray(x.items)?x.items:[]; x.staff=Array.isArray(x.staff)?x.staff:[];
   x.purchases=Array.isArray(x.purchases)?x.purchases:[];
   x.sales=Array.isArray(x.sales)?x.sales:[];
   x.contacts=Array.isArray(x.contacts)?x.contacts:[];
@@ -1025,6 +1034,7 @@ function mergeCloudDB(incoming){
     db.shopAddr = incoming.shopAddr || ""; db.shopContact = incoming.shopContact || ""; db.shopPan = incoming.shopPan || "";
     localStorage.setItem(SHOP_KEY, incoming.shopName);
   }
+  (incoming.staff||[]).forEach(function(st){ var o=(db.staff||(db.staff=[])).find(function(x){return String(x.id)===String(st.id);}); if(!o){ db.staff.push(JSON.parse(JSON.stringify(st))); } else if((st.ts||0)>(o.ts||0)){ Object.assign(o, JSON.parse(JSON.stringify(st))); } });
   migrateContactLinks();
 }
 async function cloudRequest(action,payload){const c=getCloudCfg();if(!c.url||!c.key)throw new Error("पहिले Cloud Settings मा URL र Sync Key राख्नुहोस्।");const body={action,key:c.key,payload:payload||{}};const res=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});const text=await res.text();let data;try{data=JSON.parse(text)}catch(e){throw new Error("Cloud response बुझ्न सकिएन। Web App URL सही छ कि जाँच्नुहोस्।")}if(!data.ok)throw new Error(data.error||"Cloud error");return data}
@@ -1593,6 +1603,7 @@ function savePayment(){
    contact:c.name,
    date:$("payDate").value,
    amount,
+   method:$("payMethod")?$("payMethod").value:"Cash",
    ref:$("payRef").value.trim(),
    note:$("payNote").value.trim()
  });
@@ -1916,6 +1927,7 @@ function saveExpense(){
   const amount = +$("eAmount").value || 0;
   const method = $("eMethod").value;
   const note = $("eNote").value.trim();
+  const kind = $("eKind") ? $("eKind").value : "personal";
   const editId = $("eEditId").value.trim();
 
   if(!date){
@@ -1947,6 +1959,7 @@ function saveExpense(){
       old.amount = amount;
       old.method = method;
       old.note = note;
+      old.kind = kind;
       old.ts = Date.now();
     }
 
@@ -1960,8 +1973,7 @@ function saveExpense(){
       amount: amount,
       method: method,
       note: note,
-      ts: Date.now()
-    });
+      ts: Date.now(), kind:kind});
 
     alert("खर्च Save भयो।");
   }
@@ -3040,7 +3052,7 @@ function showProfitReport(){
   const money = n => "रु. " + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const draw = () => {
     const f = document.getElementById("prFrom").value.trim(), t = document.getElementById("prTo").value.trim();
-    const d = profitData(f, t);
+    const d = profitData(f, t); const be = bizExp(f, t);
     const rowsQty = d.list.slice().sort((a, b) => b.qty - a.qty)
       .map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td style="text-align:right">${x.qty}</td><td style="text-align:right">${money(x.rev)}</td></tr>`).join("")
       || '<tr><td colspan="4" style="text-align:center">बिक्री भएको सामान छैन</td></tr>';
@@ -3052,6 +3064,11 @@ function showProfitReport(){
         <tr style="background:#f2f2f2"><th style="padding:6px;text-align:left">कुल बिक्री</th><th style="padding:6px;text-align:left">कुल लागत</th><th style="padding:6px;text-align:left">नाफा / घाटा</th></tr>
         <tr><td style="padding:6px">${money(d.rev)}</td><td style="padding:6px">${money(d.cost)}</td><td style="padding:6px;font-weight:700;color:${d.profit < 0 ? "#c62828" : "#1e7b3a"}">${money(d.profit)}</td></tr>
       </table>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px">
+        <tr style="background:#f2f2f2"><th style="padding:6px;text-align:left">खर्च अघिको नाफा</th><th style="padding:6px;text-align:left">व्यवसाय खर्च (सेलरी समेत)</th><th style="padding:6px;text-align:left">खुद नाफा / घाटा</th></tr>
+        <tr><td style="padding:6px">${money(d.profit)}</td><td style="padding:6px">${money(be)}</td><td style="padding:6px;font-weight:700;color:${(d.profit - be) < 0 ? "#c62828" : "#1e7b3a"}">${money(d.profit - be)}</td></tr>
+      </table>
+      <div style="font-size:12px;color:#555;margin:-6px 0 10px">व्यक्तिगत खर्च (👤) यस हिसाबमा घटाइँदैन।</div>
       <h4 style="margin:8px 0 4px">🏆 सबैभन्दा बढी बिक्री भएको सामान (बढीबाट घटी)</h4>
       <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px">
         <tr style="background:#f2f2f2"><th style="padding:6px;text-align:left">#</th><th style="padding:6px;text-align:left">सामान</th><th style="padding:6px;text-align:right">बिक्री परिमाण</th><th style="padding:6px;text-align:right">बिक्री रकम</th></tr>${rowsQty}</table>
@@ -3062,6 +3079,110 @@ function showProfitReport(){
   };
   document.getElementById("prBtn").addEventListener("click", draw);
   draw();
+}
+</script>
+<script>
+/* ================= भुक्तानी माध्यम अनुसार रिपोर्ट ================= */
+function methodTotals(){
+  const out = {};
+  (db.payments || []).forEach(p => {
+    const m = p.method || "Cash";
+    const o = out[m] || (out[m] = { receive: 0, payment: 0 });
+    if (p.type === "receive") o.receive += +p.amount || 0; else o.payment += +p.amount || 0;
+  });
+  return out;
+}
+function showMethodReport(){
+  const old = document.getElementById("mthRep"); if (old) old.remove();
+  const t = methodTotals();
+  const names = { Cash: "💵 नगद", QR: "📱 QR", Wallet: "👛 Wallet", Bank: "🏦 Bank", Other: "अन्य" };
+  const money = n => "रु. " + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const rows = Object.keys(t).map(k => `<tr><td>${names[k] || esc(k)}</td><td style="text-align:right">${money(t[k].receive)}</td><td style="text-align:right">${money(t[k].payment)}</td><td style="text-align:right">${money(t[k].receive - t[k].payment)}</td></tr>`).join("")
+    || '<tr><td colspan="4" style="text-align:center">कुनै भुक्तानी/प्राप्ति छैन</td></tr>';
+  const wrap = document.createElement("div");
+  wrap.id = "mthRep";
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:10px";
+  wrap.innerHTML = `<div style="background:#fff;border-radius:12px;padding:14px;width:100%;max-width:600px;max-height:90vh;overflow:auto;color:#000">
+    <h3 style="margin:0 0 8px">💳 भुक्तानी माध्यम अनुसार रकम</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <tr style="background:#f2f2f2"><th style="padding:6px;text-align:left">माध्यम</th><th style="padding:6px;text-align:right">प्राप्ति</th><th style="padding:6px;text-align:right">भुक्तानी</th><th style="padding:6px;text-align:right">खुद</th></tr>
+      ${rows}
+    </table>
+    <div style="font-size:12px;color:#555;margin-top:8px">पुराना रेकर्ड (माध्यम नभएको) Cash मा गणना गरिएको छ।</div>
+    <div style="margin-top:10px;display:flex;gap:8px"><button onclick="document.getElementById('mthRep').remove()" style="padding:8px 14px">बन्द गर्नुहोस्</button></div>
+  </div>`;
+  wrap.addEventListener("click", e => { if (e.target === wrap) wrap.remove(); });
+  document.body.appendChild(wrap);
+}
+</script>
+<script>
+/* ================= स्टाफ र सेलरी ================= */
+function bizExp(from, to){
+  return (db.expenses || []).filter(e => e.kind === "business").filter(e => {
+    const d = String(e.date || "");
+    return (!from || d >= from) && (!to || d <= to);
+  }).reduce((a, e) => a + (+e.amount || 0), 0);
+}
+function showStaff(){
+  const old = document.getElementById("staffRep"); if (old) old.remove();
+  const money = n => "रु. " + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const rows = (db.staff || []).map(st => {
+    const paid = (db.expenses || []).filter(e => e.staffId === st.id).reduce((a, e) => a + (+e.amount || 0), 0);
+    return `<div style="border:1px solid #ddd;border-radius:10px;padding:8px;margin-bottom:6px">
+      <div style="font-weight:700">${esc(st.name)} <span style="font-weight:400;color:#555">(${esc(st.post || "")})</span></div>
+      <div style="font-size:13px;color:#555">📞 ${esc(st.phone || "—")} · 📍 ${esc(st.address || "—")} · सुरु: ${esc(st.start || "—")}</div>
+      <div style="font-size:13px">मासिक सेलरी: ${money(st.salary)} · अहिलेसम्म दिएको: ${money(paid)}</div>
+      <div style="margin-top:6px"><button onclick="paySalary('${st.id}')" style="padding:6px 10px">💵 सेलरी दिनुहोस्</button>
+      <button onclick="delStaff('${st.id}')" style="padding:6px 10px;margin-left:4px">🗑</button></div></div>`;
+  }).join("") || '<div style="color:#555">कुनै स्टाफ छैन</div>';
+  const wrap = document.createElement("div");
+  wrap.id = "staffRep";
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:10px";
+  wrap.innerHTML = `<div style="background:#fff;border-radius:12px;padding:14px;width:100%;max-width:600px;max-height:90vh;overflow:auto;color:#000">
+    <h3 style="margin:0 0 8px">👥 स्टाफ र सेलरी</h3>
+    ${rows}
+    <h4 style="margin:10px 0 4px">नयाँ स्टाफ थप्नुहोस्</h4>
+    <input id="stName" placeholder="नाम"><input id="stPost" placeholder="पद"><input id="stPhone" placeholder="सम्पर्क"><input id="stAddr" placeholder="ठेगाना">
+    <input id="stSalary" type="number" placeholder="मासिक सेलरी (रु.)"><input id="stStart" placeholder="सुरु मिति (नेपाली)">
+    <div style="display:flex;gap:8px;margin-top:8px"><button onclick="addStaff()" style="padding:8px 14px">💾 सेभ</button>
+    <button onclick="document.getElementById('staffRep').remove()" style="padding:8px 14px">बन्द गर्नुहोस्</button></div>
+  </div>`;
+  wrap.addEventListener("click", e => { if (e.target === wrap) wrap.remove(); });
+  document.body.appendChild(wrap);
+}
+function addStaff(){
+  const name = document.getElementById("stName").value.trim();
+  if (!name) return alert("नाम लेख्नुहोस्।");
+  db.staff = Array.isArray(db.staff) ? db.staff : [];
+  db.staff.push({ id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), name,
+    post: document.getElementById("stPost").value.trim(), phone: document.getElementById("stPhone").value.trim(),
+    address: document.getElementById("stAddr").value.trim(), salary: +document.getElementById("stSalary").value || 0,
+    start: document.getElementById("stStart").value.trim(), ts: Date.now() });
+  saveDB(true); showStaff();
+}
+function delStaff(id){
+  if (!confirm("यो स्टाफ मेटाउने हो? (दिइएका सेलरीको रेकर्ड रहन्छ)")) return;
+  db.staff = (db.staff || []).filter(x => x.id !== id);
+  saveDB(true); showStaff();
+}
+function paySalary(id){
+  const st = (db.staff || []).find(x => x.id === id); if (!st) return;
+  const amount = +prompt("सेलरी रकम (रु.):", String(st.salary || "")) || 0;
+  if (amount <= 0) return;
+  const date = (prompt("भुक्तानी मिति (नेपाली):", "") || "").trim();
+  if (!date) return alert("मिति लेख्नुहोस्।");
+  db.expenses = Array.isArray(db.expenses) ? db.expenses : [];
+  db.expenses.push({ id: "e" + Date.now() + Math.random().toString(36).slice(2, 6), date, title: "सेलरी: " + st.name, category: "सेलरी", amount, method: "Cash", note: "", kind: "business", staffId: st.id, ts: Date.now() });
+  saveDB(true); showStaff();
+}
+
+</script>
+<script>
+/* ================= खर्च प्रकार: व्यवसाय वा व्यक्तिगत ================= */
+function expCatChanged(){
+  const personal = ["चिया / खाना", "अन्य"];
+  const el = document.getElementById("eKind");
+  if (el) el.value = personal.includes(document.getElementById("eCategory").value) ? "personal" : "business";
 }
 </script>
 <script>applyShopName();</script>
