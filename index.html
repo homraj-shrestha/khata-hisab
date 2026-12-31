@@ -3288,4 +3288,8 @@ function staffZoom(id){
   document.body.appendChild(wrap);
 }
 </script>
+<script>
+/* सिंक/सेभ पछि स्टाफ सूची स्वतः ताजा हुने */
+(function(){ var _save = saveDB; saveDB = function(){ var r = _save.apply(this, arguments); try { renderStaffList(); } catch(e) {} return r; }; })();
+</script>
 <script>applyShopName(); renderStaffList();</script>
