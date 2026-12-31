@@ -142,6 +142,7 @@ img{max-width:100%;height:auto}
 
 <main>
 <section id="home" class="page active">
+<div class="card"><h2 style="margin:0 0 8px">👥 स्टाफ सूची</h2><div id="staffList"></div></div>
 <div class="card" style="padding:10px"><button onclick="showStaff()" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#7c3aed;color:#fff">👥 स्टाफ र सेलरी (व्यवसाय खर्चमा घट्छ)</button></div>
 <div class="card" style="padding:10px"><button onclick="showMethodReport()" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#0f766e;color:#fff">💳 भुक्तानी माध्यम अनुसार रकम (नगद/QR/Wallet/Bank)</button></div>
 <div class="card" style="padding:10px"><button onclick="showProfitReport()" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#1e3a8a;color:#fff">📊 नाफा/घाटा र बिक्री रिपोर्ट (बढीबाट घटी)</button></div>
@@ -3132,7 +3133,7 @@ function showStaff(){
       <div style="font-weight:700">${esc(st.name)} <span style="font-weight:400;color:#555">(${esc(st.post || "")})</span></div>
       <div style="font-size:13px;color:#555">📞 ${esc(st.phone || "—")} · 📍 ${esc(st.address || "—")} · सुरु: ${esc(st.start || "—")}</div>
       <div style="font-size:13px">मासिक सेलरी: ${money(st.salary)} · अहिलेसम्म दिएको: ${money(paid)}</div>
-      <div style="margin-top:6px"><button onclick="paySalary('${st.id}')" style="padding:6px 10px">💵 सेलरी दिनुहोस्</button>
+      <div style="margin-top:6px"><button onclick="editStaff('${st.id}')" style="padding:6px 10px">✏️ सच्याउनुहोस्</button> <button onclick="paySalary('${st.id}')" style="padding:6px 10px">💵 सेलरी दिनुहोस्</button>
       <button onclick="delStaff('${st.id}')" style="padding:6px 10px;margin-left:4px">🗑</button></div></div>`;
   }).join("") || '<div style="color:#555">कुनै स्टाफ छैन</div>';
   const wrap = document.createElement("div");
@@ -3144,6 +3145,7 @@ function showStaff(){
     <h4 style="margin:10px 0 4px">नयाँ स्टाफ थप्नुहोस्</h4>
     <input id="stName" placeholder="नाम"><input id="stPost" placeholder="पद"><input id="stPhone" placeholder="सम्पर्क"><input id="stAddr" placeholder="ठेगाना">
     <input id="stSalary" type="number" placeholder="मासिक सेलरी (रु.)"><input id="stStart" placeholder="सुरु मिति (नेपाली)">
+<label>फोटो (वैकल्पिक)</label><input type="file" accept="image/*" onchange="staffPhotoPick(this,'add')"><img id="stPrev" alt="" style="display:none;width:80px;height:80px;border-radius:50%;object-fit:cover">
     <div style="display:flex;gap:8px;margin-top:8px"><button onclick="addStaff()" style="padding:8px 14px">💾 सेभ</button>
     <button onclick="document.getElementById('staffRep').remove()" style="padding:8px 14px">बन्द गर्नुहोस्</button></div>
   </div>`;
@@ -3157,13 +3159,14 @@ function addStaff(){
   db.staff.push({ id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), name,
     post: document.getElementById("stPost").value.trim(), phone: document.getElementById("stPhone").value.trim(),
     address: document.getElementById("stAddr").value.trim(), salary: +document.getElementById("stSalary").value || 0,
-    start: document.getElementById("stStart").value.trim(), ts: Date.now() });
-  saveDB(true); showStaff();
+    start: document.getElementById("stStart").value.trim(), photo: staffPhotoNew, ts: Date.now() });
+  staffPhotoNew = "";
+  saveDB(true); showStaff(); renderStaffList();
 }
 function delStaff(id){
   if (!confirm("यो स्टाफ मेटाउने हो? (दिइएका सेलरीको रेकर्ड रहन्छ)")) return;
   db.staff = (db.staff || []).filter(x => x.id !== id);
-  saveDB(true); showStaff();
+  saveDB(true); showStaff(); renderStaffList();
 }
 function paySalary(id){
   const st = (db.staff || []).find(x => x.id === id); if (!st) return;
@@ -3173,7 +3176,7 @@ function paySalary(id){
   if (!date) return alert("मिति लेख्नुहोस्।");
   db.expenses = Array.isArray(db.expenses) ? db.expenses : [];
   db.expenses.push({ id: "e" + Date.now() + Math.random().toString(36).slice(2, 6), date, title: "सेलरी: " + st.name, category: "सेलरी", amount, method: "Cash", note: "", kind: "business", staffId: st.id, ts: Date.now() });
-  saveDB(true); showStaff();
+  saveDB(true); showStaff(); renderStaffList();
 }
 
 </script>
@@ -3185,4 +3188,104 @@ function expCatChanged(){
   if (el) el.value = personal.includes(document.getElementById("eCategory").value) ? "personal" : "business";
 }
 </script>
-<script>applyShopName();</script>
+<script>
+/* ================= स्टाफ सूची (सधैँ देखिने) ================= */
+function renderStaffList(){
+  const box = document.getElementById("staffList"); if (!box) return;
+  const money = n => "रु. " + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const list = Array.isArray(db.staff) ? db.staff : [];
+  box.innerHTML = list.map(st => {
+    const paid = (db.expenses || []).filter(e => e.staffId === st.id).reduce((a, e) => a + (+e.amount || 0), 0);
+    return `<div style="border:1px solid #ddd;border-radius:10px;padding:8px;margin-bottom:6px;display:flex;gap:10px"><div style="flex:none">${staffAvatar(st)}</div><div style="flex:1;min-width:0">
+      <div style="font-weight:700">${esc(st.name)} <span style="font-weight:400;color:#555">(${esc(st.post || "—")})</span></div>
+      <div style="font-size:13px;color:#555">📞 ${esc(st.phone || "—")} · 📍 ${esc(st.address || "—")} · सुरु: ${esc(st.start || "—")}</div>
+      <div style="font-size:13px">मासिक सेलरी: ${money(st.salary)} · अहिलेसम्म दिएको: ${money(paid)}</div>
+      <div style="margin-top:6px"><button onclick="editStaff('${st.id}')" style="padding:6px 10px">✏️ सच्याउनुहोस्</button> <button onclick="paySalary('${st.id}')" style="padding:6px 10px">💵 सेलरी दिनुहोस्</button>
+      <button onclick="delStaff('${st.id}')" style="padding:6px 10px;margin-left:4px;background:#c62828;color:#fff;border:0;border-radius:6px">🗑 हटाउनुहोस्</button></div></div></div>`;
+  }).join("") || '<div style="color:#555">कुनै स्टाफ छैन। माथि "स्टाफ र सेलरी" बाट थप्नुहोस्।</div>';
+}
+</script>
+<script>
+/* ================= स्टाफ सच्याउने ================= */
+function editStaff(id){
+  const st = (db.staff || []).find(x => x.id === id); if (!st) return;
+  staffEditPhoto = st.photo || "";
+  const old = document.getElementById("staffEdit"); if (old) old.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "staffEdit";
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:10px";
+  wrap.innerHTML = `<div style="background:#fff;border-radius:12px;padding:14px;width:100%;max-width:480px;max-height:90vh;overflow:auto;color:#000">
+    <h3 style="margin:0 0 8px">✏️ स्टाफ सच्याउनुहोस्</h3>
+    <label>नाम</label><input id="seName" value="${esc(st.name)}" style="width:100%">
+    <label>पद</label><input id="sePost" value="${esc(st.post || "")}" style="width:100%">
+    <label>सम्पर्क</label><input id="sePhone" value="${esc(st.phone || "")}" style="width:100%">
+    <label>ठेगाना</label><input id="seAddr" value="${esc(st.address || "")}" style="width:100%">
+    <label>मासिक सेलरी (रु.)</label><input id="seSalary" type="number" value="${st.salary || 0}" style="width:100%">
+    <label>सुरु मिति</label><input id="seStart" value="${esc(st.start || "")}" style="width:100%">
+    <label>फोटो</label><input type="file" accept="image/*" onchange="staffPhotoPick(this,'edit')"><img id="sePrev" alt="" src="${esc(staffEditPhoto)}" style="display:${staffEditPhoto ? "block" : "none"};width:80px;height:80px;border-radius:50%;object-fit:cover;margin:4px 0"><button type="button" onclick="staffPhotoClear()" style="padding:4px 8px">फोटो हटाउनुहोस्</button>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button onclick="saveStaffEdit('${st.id}')" style="padding:8px 14px">💾 सेभ</button>
+      <button onclick="document.getElementById('staffEdit').remove()" style="padding:8px 14px">रद्द गर्नुहोस्</button>
+    </div></div>`;
+  wrap.addEventListener("click", e => { if (e.target === wrap) wrap.remove(); });
+  document.body.appendChild(wrap);
+}
+function saveStaffEdit(id){
+  const st = (db.staff || []).find(x => x.id === id); if (!st) return;
+  const name = document.getElementById("seName").value.trim();
+  if (!name) return alert("नाम लेख्नुहोस्।");
+  Object.assign(st, {
+    name,
+    post: document.getElementById("sePost").value.trim(),
+    phone: document.getElementById("sePhone").value.trim(),
+    address: document.getElementById("seAddr").value.trim(),
+    salary: +document.getElementById("seSalary").value || 0,
+    start: document.getElementById("seStart").value.trim(),
+    photo: staffEditPhoto,
+    ts: Date.now()
+  });
+  (db.expenses || []).forEach(e => { if (e.staffId === id) e.title = "सेलरी: " + name; });
+  document.getElementById("staffEdit").remove();
+  saveDB(true); renderStaffList();
+}
+</script>
+<script>
+/* ================= स्टाफको फोटो ================= */
+let staffPhotoNew = "", staffEditPhoto = "";
+function staffPhotoPick(input, mode){
+  const f = input.files && input.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const max = 240, sc = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const d = c.toDataURL("image/jpeg", 0.8);
+      if (mode === "add") { staffPhotoNew = d; const pv = document.getElementById("stPrev"); if (pv) { pv.src = d; pv.style.display = "block"; } }
+      else { staffEditPhoto = d; const pv = document.getElementById("sePrev"); if (pv) { pv.src = d; pv.style.display = "block"; } }
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function staffPhotoClear(){
+  staffEditPhoto = "";
+  const pv = document.getElementById("sePrev"); if (pv) { pv.removeAttribute("src"); pv.style.display = "none"; }
+}
+function staffAvatar(st){
+  return st.photo
+    ? `<img src="${st.photo}" alt="" onclick="staffZoom('${st.id}')" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #aed581;cursor:pointer">`
+    : `<div style="width:56px;height:56px;border-radius:50%;background:#e8f5e9;color:#2e7d32;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">${esc((st.name || "?").charAt(0))}</div>`;
+}
+function staffZoom(id){
+  const st = (db.staff || []).find(x => x.id === id); if (!st || !st.photo) return;
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:1000;padding:12px";
+  wrap.innerHTML = `<img src="${st.photo}" alt="" style="max-width:100%;max-height:92vh;border-radius:12px">`;
+  wrap.addEventListener("click", () => wrap.remove());
+  document.body.appendChild(wrap);
+}
+</script>
+<script>applyShopName(); renderStaffList();</script>
